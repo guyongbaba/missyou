@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>一起跨年吗？</title>
+    <style>
+        body {
+            background-color: #ffd6e0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            font-family: "微软雅黑", sans-serif;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cartoon {
+            width: 200px;
+            height: 220px;
+            background-color: #a9a9a9;
+            border-radius: 50% 50% 40% 40%;
+            position: relative;
+            margin-bottom: 30px;
+            transition: all 0.5s;
+        }
+
+        /* 伤心脸样式 */
+        .cartoon.sad .mouth {
+            border-top: none;
+            border-bottom: 5px solid #000;
+            border-radius: 50% 50% 0 0;
+            transform: rotate(180deg);
+            bottom: 45px;
+        }
+
+        .cartoon.sad .eye {
+            height: 50px;
+            top: 65px;
+        }
+
+        .cartoon.sad .pupil {
+            transform: translateY(5px);
+        }
+
+        .ear {
+            width: 80px;
+            height: 100px;
+            background-color: #a9a9a9;
+            border-radius: 50%;
+            position: absolute;
+            top: -30px;
+        }
+
+        .ear.left {
+            left: -20px;
+        }
+
+        .ear.right {
+            right: -20px;
+        }
+
+        .ear-inner {
+            width: 40px;
+            height: 60px;
+            background-color: #ff8ca0;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 20px;
+        }
+
+        .eye {
+            width: 50px;
+            height: 60px;
+            background-color: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+
+        .eye.left {
+            left: 30px;
+        }
+
+        .eye.right {
+            right: 30px;
+        }
+
+        .pupil {
+            width: 20px;
+            height: 30px;
+            background-color: #000;
+            border-radius: 50%;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .pupil::after {
+            content: "";
+            width: 8px;
+            height: 12px;
+            background-color: #fff;
+            border-radius: 50%;
+            position: absolute;
+            top: 5px;
+            left: 5px;
+        }
+
+        .mouth {
+            width: 40px;
+            height: 20px;
+            border-bottom: 5px solid #000;
+            border-radius: 0 0 50% 50%;
+            position: absolute;
+            bottom: 50px;
+            left: 80px;
+            transition: all 0.3s;
+        }
+
+        #question {
+            font-size: 24px;
+            color: #333;
+            margin-bottom: 70px;
+        }
+
+        /* 初始按钮容器：两个按钮一样大、并排居中对齐 */
+        .btn-container {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            width: 100%;
+        }
+
+        .btn-yes,
+        .btn-no {
+            padding: 20px 40px;
+            font-size: 22px;
+            border: none;
+            border-radius: 30px;
+            cursor: pointer;
+            color: #fff;
+            transition: all 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+
+        .btn-yes {
+            background-color: #e08a98;
+            z-index: 10;
+        }
+
+        .btn-no {
+            background-color: #7b9acc;
+            position: relative;
+            /* 初始跟随flex布局 */
+            z-index: 5;
+            margin-left: 15px;
+            /* 初始间距 */
+        }
+
+        /* 第一次点击后，no按钮变为绝对定位 */
+        .btn-no.absolute {
+            position: absolute;
+            top: 40%;
+            left: 35%;
+            margin-left: 0;
+            transform: translate(80px, 20px);
+        }
+
+        .avatar {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: 3px solid #ff8ca0;
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            overflow: hidden;
+        }
+
+        .avatar img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="cartoon" id="cartoon">
+        <div class="ear left">
+            <div class="ear-inner"></div>
+        </div>
+        <div class="ear right">
+            <div class="ear-inner"></div>
+        </div>
+        <div class="eye left">
+            <div class="pupil"></div>
+        </div>
+        <div class="eye right">
+            <div class="pupil"></div>
+        </div>
+        <div class="mouth"></div>
+    </div>
+    <div id="question">你可以和我一起跨年吗？</div>
+    <div class="btn-container" id="btnContainer">
+        <button class="btn-yes" id="yesBtn" onclick="handleAnswer('yes')">可以</button>
+        <button class="btn-no" id="noBtn" onclick="handleNoClick()">不要</button>
+    </div>
+
+    <script>
+
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const cartoon = document.getElementById('cartoon');
+        let clickCount = 0;
+        const noTexts = ['？你认真的吗...', '要不再想想？', '不许选这个！', '我会很伤心！', '真的不一起吗...'];
+
+        function handleAnswer(answer) {
+            if (answer === 'yes') {
+                const question = document.getElementById('question');
+                question.innerText = '!!!喜欢你!!(>_<)❤️';
+                cartoon.classList.remove('sad');
+            }
+        }
+
+        function handleNoClick() {
+            clickCount++;
+
+            // 第一次点击时，把“不要”按钮改为绝对定位，放在“可以”右下角
+            if (clickCount === 1) {
+                noBtn.classList.add('absolute');
+
+            }
+
+            // 切换“不要”按钮文字
+            if (clickCount <= noTexts.length) {
+                noBtn.innerText = noTexts[clickCount - 1];
+            }
+
+            // 切换卡通表情：前3次笑脸，后2次伤心脸
+            if (clickCount > 1) {
+                cartoon.classList.add('sad');
+            }
+
+            // “可以”按钮居中放大
+            const currentScale = 1 + clickCount * 0.5;
+            yesBtn.style.transform = `scale(${currentScale})`;
+            yesBtn.style.width = 'auto';
+
+            // “不要”按钮缩小并向“可以”按钮右下角偏移
+            const noScale = 1 - clickCount * 0.2;
+            const offsetX = 80 + clickCount * 60;
+            const offsetY = 20 + clickCount * 20;
+            noBtn.style.transform = `scale(${noScale}) translate(${offsetX}px, ${offsetY}px)`;
+            // noBtn.style.opacity = `${1 - clickCount * 0.2}`;
+
+            // 最终状态：“不要”被挤出屏幕，“可以”占满屏幕
+            if (clickCount >= 5) {
+                noBtn.style.display = 'none';
+                yesBtn.style.width = '100%';
+                yesBtn.style.transform = 'scale(1)';
+                yesBtn.style.borderRadius = '0';
+                yesBtn.style.fontSize = '30px';
+                yesBtn.style.padding = '30px 0';
+            }
+        }
+
+        // “不要”按钮hover晃动
+        noBtn.addEventListener('mouseover', () => {
+            if (clickCount < 5) {
+                const currentTransform = noBtn.style.transform || (clickCount === 0 ? 'translate(0,0)' : '');
+                noBtn.style.transform = `${currentTransform} translate(${Math.random() * 8 - 4}px, ${Math.random() * 8 - 4}px)`;
+            }
+        });
+        noBtn.addEventListener('mouseout', () => {
+            if (clickCount < 5) {
+                if (clickCount === 0) {
+                    noBtn.style.transform = 'translate(0,0)';
+                } else {
+                    const noScale = 1 - clickCount * 0.2;
+                    const offsetX = 80 + clickCount * 60;
+                    const offsetY = 20 + clickCount * 20;
+                    noBtn.style.transform = `scale(${noScale}) translate(${offsetX}px, ${offsetY}px)`;
+                }
+            }
+        });
+    </script>
+</body>
+
+</html>
